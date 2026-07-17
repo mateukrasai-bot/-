@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Mateus Ai — умный чат с ИИ</title>
+  <link rel="icon" type="image/jpeg" href="mateus.jpg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient-start: #0a0f1e;
+      --bg-gradient-end: #03050b;
+      --container-bg: rgba(18, 25, 45, 0.65);
+      --header-bg: rgba(10, 20, 35, 0.7);
+      --border-color: rgba(64, 128, 255, 0.3);
+      --bubble-assistant-bg: rgba(30, 41, 59, 0.8);
+      --bubble-user-bg: linear-gradient(135deg, #2563eb, #1d4ed8);
+      --text-primary: #eef2ff;
+      --text-secondary: #b9d0f0;
+      --input-bg: rgba(0, 0, 0, 0.4);
+      --input-border: #2a3e6e;
+      --code-bg: #0a0e1a;
+      --status-color: #6f8fc0;
+      --btn-bg: #2563eb;
+      --btn-hover: #3b82f6;
+      --clear-btn-bg: #334155;
+      --scrollbar-track: #0f172a;
+      --scrollbar-thumb: #3b82f6;
+      --reaction-bg: rgba(0, 0, 0, 0.5);
+      --reaction-active: #3b82f6;
+    }
+    body.light {
+      --bg-gradient-start: #eef2ff;
+      --bg-gradient-end: #cbd5e1;
+      --container-bg: rgba(255, 255, 255, 0.85);
+      --header-bg: rgba(240, 245, 255, 0.9);
+      --border-color: rgba(0, 0, 0, 0.1);
+      --bubble-assistant-bg: rgba(240, 245, 255, 0.9);
+      --bubble-user-bg: linear-gradient(135deg, #3b82f6, #2563eb);
+      --text-primary: #1e293b;
+      --text-secondary: #334155;
+      --input-bg: rgba(0, 0, 0, 0.05);
+      --input-border: #cbd5e1;
+      --code-bg: #f1f5f9;
+      --status-color: #475569;
+      --btn-bg: #2563eb;
+      --btn-hover: #1d4ed8;
+      --clear-btn-bg: #64748b;
+      --scrollbar-track: #e2e8f0;
+      --scrollbar-thumb: #94a3b8;
+      --reaction-bg: rgba(100, 116, 139, 0.3);
+      --reaction-active: #2563eb;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 30%, var(--bg-gradient-start), var(--bg-gradient-end));
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: background 0.3s ease;
+    }
+    .chat-container {
+      max-width: 1100px;
+      width: 100%;
+      height: 85vh;
+      background: var(--container-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.5), 0 0 0 1px var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 1.2rem 1.8rem;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .title-section { display: flex; align-items: center; gap: 0.8rem; }
+    .logo { font-size: 1.8rem; filter: drop-shadow(0 0 4px #3b82f6); }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--text-primary), #a5c9ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .badge {
+      background: rgba(59,130,246,0.2);
+      padding: 0.25rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 0.5px solid rgba(59,130,246,0.5);
+    }
+    .controls {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .theme-toggle, .voice-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.4rem;
+      border-radius: 50%;
+      transition: 0.2s;
+      color: var(--text-primary);
+    }
+    .theme-toggle:hover, .voice-btn:hover {
+      background: rgba(255,255,255,0.1);
+      transform: scale(1.05);
+    }
+    .model-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: var(--input-bg);
+      padding: 0.4rem 1rem;
+      border-radius: 60px;
+    }
+    .model-selector label { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
+    select {
+      background: var(--code-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 2rem;
+      padding: 0.4rem 1rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+    select:hover { border-color: #3b82f6; background: var(--bubble-assistant-bg); }
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      scroll-behavior: smooth;
+    }
+    .message-wrapper {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+    }
+    .user-wrapper {
+      align-self: flex-end;
+    }
+    .assistant-wrapper {
+      align-self: flex-start;
+    }
+    .message {
+      display: flex;
+      gap: 1rem;
+      animation: fadeSlideUp 0.25s ease-out;
+    }
+    .user-message { flex-direction: row-reverse; }
+    .assistant-message { flex-direction: row; }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #1e2a47;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .user-message .avatar { background: linear-gradient(145deg, #3b82f6, #1e40af); }
+    .bubble {
+      background: var(--bubble-assistant-bg);
+      backdrop-filter: blur(4px);
+      padding: 0.8rem 1.2rem;
+      border-radius: 1.5rem;
+      border-bottom-left-radius: 0.3rem;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      word-break: break-word;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      border: 0.5px solid var(--border-color);
+    }
+    .user-message .bubble {
+      background: var(--bubble-user-bg);
+      border-bottom-right-radius: 0.3rem;
+      border-bottom-left-radius: 1.5rem;
+      color: white;
+    }
+    .bubble p { margin: 0.4em 0; }
+    .bubble p:first-child { margin-top: 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.85em;
+      color: var(--text-primary);
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 0.8rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 0.8em 0;
+      position: relative;
+    }
+    .bubble pre code {
+      background: none;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      display: block;
+    }
+    .copy-code-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #2d3748;
+      border: none;
+      color: #cbd5e0;
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+      z-index: 5;
+    }
+    .copy-code-btn:hover { background: #4a5568; color: white; }
+    /* Реакции — всегда видимые, круглые кнопки */
+    .reactions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      margin-left: 48px; /* отступ под аватар */
+    }
+    .assistant-wrapper .reactions {
+      margin-left: 48px;
+    }
+    .user-wrapper .reactions {
+      margin-right: 48px;
+      justify-content: flex-end;
+    }
+    .reaction-circle {
+      background: var(--reaction-bg);
+      border: none;
+      border-radius: 40px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.1s;
+      color: var(--text-primary);
+      backdrop-filter: blur(2px);
+    }
+    .reaction-circle.active {
+      background: var(--reaction-active);
+      color: white;
+    }
+    .reaction-circle:active {
+      transform: scale(0.95);
+    }
+    /* Для мобильных устройств увеличиваем область касания */
+    @media (max-width: 600px) {
+      .message-wrapper { max-width: 95%; }
+      .reaction-circle {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+      }
+      .reactions {
+        margin-left: 44px;
+      }
+      .assistant-wrapper .reactions {
+        margin-left: 44px;
+      }
+      .user-wrapper .reactions {
+        margin-right: 44px;
+      }
+    }
+    .typing-indicator {
+      display: flex;
+      gap: 0.4rem;
+      padding: 0.7rem 1.2rem;
+      background: var(--bubble-assistant-bg);
+      border-radius: 2rem;
+      width: fit-content;
+      align-items: center;
+    }
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: var(--text-secondary);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+    .input-area {
+      padding: 1rem 1.5rem 1.5rem;
+      background: rgba(5,12,24,0.6);
+      border-top: 1px solid var(--border-color);
+    }
+    .input-wrapper {
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-end;
+      background: var(--input-bg);
+      border-radius: 3rem;
+      padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+      border: 1px solid var(--input-border);
+      transition: 0.2s;
+    }
+    .input-wrapper:focus-within { border-color: #3b82f6; box-shadow: 0 0 8px rgba(59,130,246,0.4); }
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0.8rem 0;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      max-height: 120px;
+    }
+    textarea::placeholder { color: var(--text-secondary); }
+    button {
+      background: var(--btn-bg);
+      border: none;
+      border-radius: 2rem;
+      padding: 0.6rem 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    button:hover { background: var(--btn-hover); transform: scale(0.97); }
+    button:active { transform: scale(0.96); }
+    button:disabled { background: #475569; cursor: not-allowed; opacity: 0.6; }
+    .status-text {
+      font-size: 0.7rem;
+      margin-top: 0.6rem;
+      text-align: center;
+      color: var(--status-color);
+    }
+    .messages-area::-webkit-scrollbar { width: 5px; }
+    .messages-area::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 10px; }
+    .messages-area::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 10px; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: translateY(0px);}
+      50% { opacity: 1; transform: translateY(-3px);}
+    }
+  </style>
+</head>
+<body>
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="title-section">
+      <div class="logo">🌀</div>
+      <h1>Mateus Ai</h1>
+      <div class="badge">🤖</div>
+    </div>
+    <div class="controls">
+      <button class="voice-btn" id="voiceBtn" title="Голосовой ввод">🎙️</button>
+      <button class="theme-toggle" id="themeToggle" title="Светлая/тёмная тема">🌙</button>
+      <div class="model-selector">
+        <label>🧠 Модель:</label>
+        <select id="modelSelect">
+          <option value="mistral-tiny">mistral-tiny</option>
+          <option value="mistral-small" selected>mistral-small</option>
+          <option value="mistral-medium">mistral-medium</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="messages-area" id="messagesArea"></div>
+  <div class="input-area">
+    <div class="input-wrapper">
+      <textarea id="userInput" rows="1" placeholder="Напишите сообщение... (Shift+Enter — новая строка, Enter — отправить)"></textarea>
+      <button id="sendBtn">🚀 <span></span></button>
+    </div>
+    <div class="status-text" id="statusMsg">✨ Mateus Ai готов к диалогу</div>
+  </div>
+</div>
+<script>
+  const MISTRAL_API_KEY = "gG28gfChGLyUjiE6ueiPLB4dZCKhPz38";
+  const API_URL = "https://api.mistral.ai/v1/chat/completions";
+  const messagesArea = document.getElementById("messagesArea");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const modelSelect = document.getElementById("modelSelect");
+  const statusSpan = document.getElementById("statusMsg");
+  const themeToggle = document.getElementById("themeToggle");
+  const voiceBtn = document.getElementById("voiceBtn");
+  let isWaitingForResponse = false;
+  let conversationHistory = [];
+  const SYSTEM_PROMPT = {
+    role: "system",
+    content: "Ты — Mateus Ai, дружелюбный и умный ассистент. Отвечай на русском языке, используй markdown для форматирования, поддерживай блоки кода. Называй себя Mateus Ai."
+  };
+  const WELCOME_MESSAGE = {
+    role: "assistant",
+    content: "Привет! Я — **Mateus Ai**, твой интеллектуальный помощник. Поддерживаю *Markdown* и блоки кода.\n\nМогу показать пример:\n```python\ndef hello():\n    print(\"Привет, мир!\")\n```\nИли `inline code`. А ещё **жирный**, *курсив*.\n\nЗадай любой вопрос — токены увеличены до 10000!"
+  };
+  function loadHistory() {
+    const saved = localStorage.getItem("mateus_history");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          conversationHistory = parsed;
+          if (!conversationHistory.some(msg => msg.role === "system")) {
+            conversationHistory.unshift(SYSTEM_PROMPT);
+          }
+          return;
+        }
+      } catch(e) {}
+    }
+    conversationHistory = [SYSTEM_PROMPT, WELCOME_MESSAGE];
+  }
+  function saveHistory() {
+    const toSave = conversationHistory.filter(msg => msg.role !== "system" || msg === SYSTEM_PROMPT);
+    localStorage.setItem("mateus_history", JSON.stringify(toSave));
+  }
+  async function renderMarkdown(text) {
+    marked.setOptions({
+      highlight: function(code, lang) {
+        if (lang && hljs.getLanguage(lang)) {
+          return hljs.highlight(code, { language: lang }).value;
+        }
+        return hljs.highlightAuto(code).value;
+      },
+      breaks: true,
+      gfm: true
+    });
+    return await marked.parse(text);
+  }
+  async function addMessageToUI(role, content, isInitial = false) {
+    const wrapper = document.createElement("div");
+    wrapper.className = `message-wrapper ${role === 'user' ? 'user-wrapper' : 'assistant-wrapper'}`;
+    
+    const messageDiv = document.createElement("div");
+    messageDiv.className = `message ${role === 'user' ? 'user-message' : 'assistant-message'}`;
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = role === 'user' ? '👤' : '🌀';
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    
+    const renderedHtml = await renderMarkdown(content);
+    bubble.innerHTML = renderedHtml;
+    
+    bubble.querySelectorAll('pre').forEach(pre => {
+      if (pre.querySelector('.copy-code-btn')) return;
+      const btn = document.createElement('button');
+      btn.className = 'copy-code-btn';
+      btn.textContent = '📋 Копировать';
+      pre.style.position = 'relative';
+      pre.appendChild(btn);
+    });
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(bubble);
+    wrapper.appendChild(messageDiv);
+    
+    // Реакции только для ассистента
+    if (role === 'assistant') {
+      const reactionsDiv = document.createElement('div');
+      reactionsDiv.className = 'reactions';
+      const likeBtn = document.createElement('button');
+      likeBtn.innerHTML = '👍';
+      likeBtn.className = 'reaction-circle';
+      const dislikeBtn = document.createElement('button');
+      dislikeBtn.innerHTML = '👎';
+      dislikeBtn.className = 'reaction-circle';
+      
+      likeBtn.onclick = (e) => {
+        e.stopPropagation();
+        likeBtn.classList.toggle('active');
+        if (likeBtn.classList.contains('active')) dislikeBtn.classList.remove('active');
+        setStatus(likeBtn.classList.contains('active') ? 'Спасибо за лайк! 😊' : 'Лайк убран');
+      };
+      dislikeBtn.onclick = (e) => {
+        e.stopPropagation();
+        dislikeBtn.classList.toggle('active');
+        if (dislikeBtn.classList.contains('active')) likeBtn.classList.remove('active');
+        setStatus(dislikeBtn.classList.contains('active') ? 'Спасибо за отзыв, постараюсь лучше! 🙏' : 'Дизлайк убран');
+      };
+      reactionsDiv.appendChild(likeBtn);
+      reactionsDiv.appendChild(dislikeBtn);
+      wrapper.appendChild(reactionsDiv);
+    }
+    
+    messagesArea.appendChild(wrapper);
+    scrollToBottom();
+  }
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) { console.warn(err); }
+    }
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const success = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return success;
+  }
+  messagesArea.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.copy-code-btn');
+    if (!btn) return;
+    e.stopPropagation();
+    const pre = btn.closest('pre');
+    if (!pre) return;
+    const codeBlock = pre.querySelector('code');
+    let textToCopy = codeBlock ? codeBlock.textContent : pre.textContent;
+    textToCopy = textToCopy.trim();
+    const original = btn.textContent;
+    btn.textContent = '⏳';
+    const success = await copyToClipboard(textToCopy);
+    btn.textContent = success ? '✅' : '❌';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+    if (!success) setStatus('Не удалось скопировать код.', true);
+  });
+  function scrollToBottom() {
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+  }
+  function autoResizeTextarea() {
+    userInput.style.height = 'auto';
+    userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
+  }
+  userInput.addEventListener('input', autoResizeTextarea);
+  let typingIndicatorDiv = null;
+  function showTypingIndicator() {
+    if (typingIndicatorDiv) return;
+    const wrapper = document.createElement("div");
+    wrapper.className = "message-wrapper assistant-wrapper";
+    typingIndicatorDiv = document.createElement("div");
+    typingIndicatorDiv.className = "message assistant-message";
+    typingIndicatorDiv.innerHTML = `
+      <div class="avatar">🌀</div>
+      <div class="typing-indicator">
+        <span></span><span></span><span></span>
+      </div>
+    `;
+    wrapper.appendChild(typingIndicatorDiv);
+    messagesArea.appendChild(wrapper);
+    scrollToBottom();
+  }
+  function removeTypingIndicator() {
+    if (typingIndicatorDiv && typingIndicatorDiv.parentElement) {
+      typingIndicatorDiv.parentElement.remove();
+      typingIndicatorDiv = null;
+    }
+  }
+  function setStatus(text, isError = false) {
+    statusSpan.innerHTML = isError ? `⚠️ ${text}` : `✨ ${text}`;
+    statusSpan.style.color = isError ? "#ffaa88" : "var(--status-color)";
+    if (!isError) {
+      setTimeout(() => {
+        if (statusSpan.innerHTML.includes(text)) 
+          statusSpan.style.color = "var(--status-color)";
+      }, 3000);
+    }
+  }
+  async function sendToMistral(userMessageText) {
+    conversationHistory.push({ role: "user", content: userMessageText });
+    saveHistory();
+    const model = modelSelect.value;
+    let messagesToSend = conversationHistory.slice(-16);
+    
+    const payload = {
+      model: model,
+      messages: messagesToSend,
+      temperature: 0.7,
+      max_tokens: 10000,
+      top_p: 0.9
+    };
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${MISTRAL_API_KEY}`
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        let errorDetail = `HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          errorDetail = errJson.error?.message || errorDetail;
+        } catch(e) {}
+        throw new Error(errorDetail);
+      }
+      const data = await response.json();
+      const assistantReply = data.choices[0].message.content;
+      conversationHistory.push({ role: "assistant", content: assistantReply });
+      saveHistory();
+      return assistantReply;
+    } catch (err) {
+      console.error("Mistral API error:", err);
+      throw err;
+    }
+  }
+  async function handleSendMessage() {
+    if (isWaitingForResponse) {
+      setStatus("Подождите, Mateus Ai уже думает...", false);
+      return;
+    }
+    const message = userInput.value.trim();
+    if (!message) return;
+    userInput.value = "";
+    autoResizeTextarea();
+    
+    await addMessageToUI("user", message);
+    
+    isWaitingForResponse = true;
+    sendBtn.disabled = true;
+    userInput.disabled = true;
+    setStatus("Mateus Ai генерирует ответ 🧠", false);
+    
+    showTypingIndicator();
+    
+    try {
+      const aiResponse = await sendToMistral(message);
+      removeTypingIndicator();
+      await addMessageToUI("assistant", aiResponse);
+      setStatus("Готов к новому запросу ✅");
+    } catch (error) {
+      removeTypingIndicator();
+      let userMessage = error.message;
+      if (userMessage.includes("429")) userMessage = "Превышен лимит запросов к API. Попробуйте позже.";
+      else if (userMessage.includes("401")) userMessage = "Ошибка авторизации API. Проверьте ключ.";
+      else if (userMessage.includes("network") || userMessage.includes("fetch")) userMessage = "Проблема с интернет-соединением.";
+      else userMessage = `Ошибка: ${userMessage}. Проверьте консоль.`;
+      await addMessageToUI("assistant", `⚠️ ${userMessage}`);
+      setStatus(userMessage, true);
+      if (conversationHistory.length > 0 && conversationHistory[conversationHistory.length-1].role === "user") {
+        conversationHistory.pop();
+        saveHistory();
+      }
+    } finally {
+      isWaitingForResponse = false;
+      sendBtn.disabled = false;
+      userInput.disabled = false;
+      userInput.focus();
+    }
+  }
+  function onInputKeydown(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (!isWaitingForResponse && userInput.value.trim()) {
+        handleSendMessage();
+      }
+    }
+  }
+  function addClearContextButton() {
+    const clearBtn = document.createElement("button");
+    clearBtn.innerHTML = "🔄 Очистить контекст";
+    clearBtn.style.background = "var(--clear-btn-bg)";
+    clearBtn.style.padding = "0.3rem 1rem";
+    clearBtn.style.fontSize = "0.75rem";
+    clearBtn.style.marginLeft = "0.5rem";
+    clearBtn.style.borderRadius = "2rem";
+    clearBtn.onclick = async () => {
+      if (isWaitingForResponse) {
+        setStatus("Сначала дождитесь ответа ИИ", true);
+        return;
+      }
+      conversationHistory = [SYSTEM_PROMPT, WELCOME_MESSAGE];
+      saveHistory();
+      while (messagesArea.children.length > 0) {
+        messagesArea.removeChild(messagesArea.firstChild);
+      }
+      await addMessageToUI("assistant", WELCOME_MESSAGE.content);
+      setStatus("История диалога очищена. Контекст сброшен.");
+      userInput.value = "";
+      autoResizeTextarea();
+    };
+    const headerRight = document.querySelector(".controls");
+    headerRight.appendChild(clearBtn);
+  }
+  // Тема
+  function initTheme() {
+    const savedTheme = localStorage.getItem("mateus_theme");
+    if (savedTheme === "light") {
+      document.body.classList.add("light");
+      themeToggle.textContent = "☀️";
+    } else {
+      document.body.classList.remove("light");
+      themeToggle.textContent = "🌙";
+    }
+  }
+  function toggleTheme() {
+    if (document.body.classList.contains("light")) {
+      document.body.classList.remove("light");
+      localStorage.setItem("mateus_theme", "dark");
+      themeToggle.textContent = "🌙";
+    } else {
+      document.body.classList.add("light");
+      localStorage.setItem("mateus_theme", "light");
+      themeToggle.textContent = "☀️";
+    }
+  }
+  themeToggle.addEventListener("click", toggleTheme);
+  // Голосовой ввод (исправлен)
+  let recognition = null;
+  function initSpeech() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      voiceBtn.style.display = 'none';
+      setStatus("Голосовой ввод не поддерживается вашим браузером", true);
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    
+    recognition.onstart = () => {
+      voiceBtn.disabled = false;
+      voiceBtn.textContent = '🔴';
+      setStatus("Слушаю... скажите что-нибудь");
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      userInput.value = transcript;
+      autoResizeTextarea();
+      setStatus(`Распознано: "${transcript}"`);
+    };
+    recognition.onerror = (event) => {
+      let msg = "Ошибка распознавания";
+      if (event.error === 'not-allowed') msg = "Нет доступа к микрофону. Разрешите доступ в настройках.";
+      else if (event.error === 'no-speech') msg = "Не услышал речь. Попробуйте ещё раз.";
+      else msg = `Ошибка: ${event.error}`;
+      setStatus(msg, true);
+      voiceBtn.textContent = '🎙️';
+    };
+    recognition.onend = () => {
+      voiceBtn.textContent = '🎙️';
+    };
+    
+    voiceBtn.addEventListener('click', () => {
+      if (!recognition) return;
+      try {
+        recognition.start();
+        voiceBtn.disabled = true;
+        setTimeout(() => { if (voiceBtn) voiceBtn.disabled = false; }, 500);
+      } catch(e) {
+        setStatus("Микрофон уже активен или произошла ошибка", true);
+      }
+    });
+  }
+  async function verifyApiKeyOnStart() {
+    try {
+      const testPayload = {
+        model: "mistral-tiny",
+        messages: [{ role: "user", content: "ping" }],
+        max_tokens: 5
+      };
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${MISTRAL_API_KEY}`
+        },
+        body: JSON.stringify(testPayload)
+      });
+      if (resp.ok) {
+        setStatus("🔑 API ключ активен. Mateus Ai готов к работе.");
+      } else {
+        setStatus("Внимание: ключ API может быть невалидным. Проверьте подключение.", true);
+      }
+    } catch(e) {
+      setStatus("Не удалось проверить API, но отправка сообщений может работать.", true);
+    }
+  }
+  async function loadInitialMessages() {
+    while (messagesArea.children.length > 0) {
+      messagesArea.removeChild(messagesArea.firstChild);
+    }
+    for (let msg of conversationHistory) {
+      if (msg.role !== "system") {
+        await addMessageToUI(msg.role, msg.content);
+      }
+    }
+  }
+  function init() {
+    loadHistory();
+    initTheme();
+    addClearContextButton();
+    initSpeech();
+    sendBtn.addEventListener("click", handleSendMessage);
+    userInput.addEventListener("keydown", onInputKeydown);
+    userInput.focus();
+    verifyApiKeyOnStart();
+    modelSelect.addEventListener("change", () => {
+      if (!isWaitingForResponse) {
+        setStatus(`Модель изменена на ${modelSelect.value}. Следующие запросы с max_tokens=10000.`);
+      }
+    });
+    loadInitialMessages();
+  }
+  init();
+</script>
+</body>
+  </html>
